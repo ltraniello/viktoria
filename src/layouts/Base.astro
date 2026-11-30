@@ -1,0 +1,276 @@
+---
+import '@fontsource-variable/playfair-display';
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+import { site, whatsappUrl } from '../config';
+import {
+  defaultLocale,
+  locales,
+  localizedPath,
+  localizedUrl,
+  ogLocales,
+  toLocale,
+  useTranslations,
+  type RouteKey,
+} from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Which page this is, so we can link to its other language versions. */
+  route: RouteKey;
+}
+
+const { title, description, route } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const canonical = localizedUrl(locale, route);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
+    <link rel="canonical" href={canonical} />
+
+    {/* One hreflang per language version of this page, plus x-default. */}
+    {locales.map((code) => <link rel="alternate" hreflang={code} href={localizedUrl(code, route)} />)}
+    <link rel="alternate" hreflang="x-default" href={localizedUrl(defaultLocale, route)} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocales[locale]} />
+    {
+      locales
+        .filter((code) => code !== locale)
+        .map((code) => <meta property="og:locale:alternate" content={ogLocales[code]} />)
+    }
+    <meta name="theme-color" content="#faf6f0" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t.nav.skipToContent}</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="logo" href={localizedPath(locale, 'home')} aria-label={site.name}>
+          <span class="logo-mark" aria-hidden="true">V</span>
+          <span>{site.name}</span>
+        </a>
+
+        <nav class="main-nav" aria-label={t.nav.label}>
+          <a href={localizedPath(locale, 'home', '#courses')}>{t.nav.courses}</a>
+          <a href={localizedPath(locale, 'teachers')} aria-current={route === 'teachers' ? 'page' : undefined}>
+            {t.nav.teachers}
+          </a>
+          <a href={localizedPath(locale, 'home', '#contact')}>{t.nav.contact}</a>
+        </nav>
+
+        <div class="header-actions">
+          <LanguageSwitcher locale={locale} route={route} />
+          <a class="button button-small header-cta" href={localizedPath(locale, 'home', '#contact')}>
+            {t.nav.bookTrial}
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <p class="logo footer-logo">
+            <span class="logo-mark" aria-hidden="true">V</span>
+            <span>{site.name}</span>
+          </p>
+          <p class="footer-tagline">{t.footer.tagline}</p>
+        </div>
+        <nav class="footer-nav" aria-label={t.nav.label}>
+          <a href={localizedPath(locale, 'home', '#courses')}>{t.nav.courses}</a>
+          <a href={localizedPath(locale, 'teachers')}>{t.nav.teachers}</a>
+          <a href={localizedPath(locale, 'home', '#contact')}>{t.nav.contact}</a>
+          <a href={whatsappUrl} target="_blank" rel="noopener">WhatsApp · {site.whatsappDisplay}</a>
+        </nav>
+      </div>
+      <div class="container footer-bottom">
+        <p>© {new Date().getFullYear()} {site.name}. {t.footer.rights}</p>
+        <LanguageSwitcher locale={locale} route={route} />
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    background: var(--ink);
+    color: var(--bg);
+    border-radius: 0.5rem;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(250 246 240 / 0.86);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem 2rem;
+    min-height: 4.5rem;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 1rem;
+    font-style: italic;
+  }
+
+  .main-nav {
+    display: flex;
+    gap: 1.75rem;
+    margin-left: auto;
+  }
+
+  .main-nav a {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .main-nav a:hover,
+  .main-nav a[aria-current] {
+    color: var(--ink);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  @media (max-width: 860px) {
+    .header-inner {
+      flex-wrap: wrap;
+      padding-block: 0.75rem;
+    }
+
+    .header-actions {
+      margin-left: auto;
+    }
+
+    .main-nav {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .header-cta {
+      display: none;
+    }
+  }
+
+  .site-footer {
+    background: var(--ink);
+    color: #cfc6bb;
+    padding-block: 3.5rem 2rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .footer-logo {
+    margin: 0 0 0.6rem;
+    color: #fff;
+  }
+
+  .footer-logo .logo-mark {
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .footer-tagline {
+    margin: 0;
+    max-width: 26rem;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .footer-nav a {
+    color: #cfc6bb;
+    text-decoration: none;
+  }
+
+  .footer-nav a:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.88rem;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,68 @@
+---
+import { locales, localeNames, localizedPath, useTranslations, type Locale, type RouteKey } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  route: RouteKey;
+}
+
+const { locale, route } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<nav class="switcher" aria-label={t.languageSwitcher.label}>
+  <ul>
+    {
+      locales.map((code) => (
+        <li>
+          <a
+            href={localizedPath(code, route)}
+            hreflang={code}
+            lang={code}
+            title={localeNames[code].full}
+            aria-label={localeNames[code].full}
+            aria-current={code === locale ? 'true' : undefined}
+          >
+            {localeNames[code].short}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  ul {
+    display: flex;
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    list-style: none;
+    background: var(--soft);
+    border-radius: 999px;
+  }
+
+  a {
+    display: block;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a[aria-current] {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgb(40 30 20 / 0.12);
+  }
+</style>
